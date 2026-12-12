@@ -1,0 +1,168 @@
+.daylight {
+  --wall:#fff1d6; --ray:#ffde9d; --ink:#203e2c;
+  --sky:#ffdb76; --haze:#ffe5a1; --sun:#e99719;
+  --far:#93985a; --near:#385740; --pine:#193b29; --desk:#212b24; --wood:#a35b31;
+  --page:100svh;
+  position:relative;
+  isolation:isolate;
+  color:var(--ink);
+}
+[data-scene=daytime] {
+  --wall:#f5f1ea; --ray:#d7e3ea; --ink:#102d4c;
+  --sky:#80bfec; --haze:#cdeafa; --sun:#fff5df;
+  --far:#307c90; --near:#16568b; --pine:#102f47; --desk:#102639; --wood:#9d613e;
+}
+[data-scene=sunset] {
+  --wall:#ffd3a8; --ray:#ffad74; --ink:#531d1b;
+  --sky:#ff6320; --haze:#ff994c; --sun:#ffe48c;
+  --far:#af4130; --near:#622739; --pine:#421b29; --desk:#351b20; --wood:#a44526;
+}
+[data-scene=night] {
+  --wall:#172746; --ray:#273959; --ink:#fff3d8;
+  --sky:#19386b; --haze:#355f98; --sun:#fff1cf;
+  --far:#172b55; --near:#111e3a; --pine:#0c1a2a; --desk:#0d1626; --wood:#79402c;
+}
+.daylight :focus-visible{outline-color:currentColor}
+.stage {
+  height:100dvh;
+  position:sticky;
+  top:0;
+
+  background:var(--wall);
+  overflow:hidden;
+  isolation:isolate;
+}
+.stage + section{margin-top:-100dvh}
+.stage::before,.stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+}
+.stage::before {
+  background:var(--ray);
+  clip-path:polygon(0 48%,45% 0,45% 100%,6% 100%,34% 48%,0 74%);
+}
+.stage::after {
+  background:url('/paper.png');
+  mix-blend-mode:overlay;
+  opacity:.19;
+}
+.studio{position:absolute;right:0;bottom:0;width:76%;height:100%}
+.studio .disc{transform-box:fill-box;transform-origin:center;transform:var(--disc-scale);transition:none}
+.wallpaper .sun{display:none}
+.moon,.beam,.orbits,.code,[data-scene=night] .sun,[data-scene=night] .wallpaper,[data-scene=daytime] .wallpaper{opacity:0}
+[data-scene=daytime] .code,[data-scene=night] :is(.moon,.beam,.orbits){opacity:1}
+[data-scene=daytime] .sun{transform:translate(-30px,-12px)}
+[data-scene=sunset] .sun{transform:translate(-55px,76px)}
+[data-scene=night] .sun{transform:translate(-75px,140px)}
+.stage header {
+  position:absolute;
+  inset:3% 5% auto;
+  display:flex;
+  align-items:center;
+  gap:clamp(26px,4vw,66px);
+}
+.stage a,.daylight section a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  min-width:44px;
+  text-decoration:none;
+  font-weight:550;
+  letter-spacing:-.025em;
+  font-size:clamp(17px,1.6vw,26px);
+  line-height:1.2;
+}
+.stage header a:not(.signature-link):hover,.daylight section a:hover {text-decoration:underline;text-underline-offset:.24em}
+.stage header a{gap:4px}
+.signature-link {margin-right:auto}
+.autograph {width:clamp(140px,15.5vw,255px)}
+.stage a:not(.signature-link) svg,.daylight section a svg{width:1.15em;height:1.15em;stroke-width:1.85}
+.stage nav{position:absolute;bottom:7%;left:calc(5% - 12px);display:flex}
+.stage nav a{justify-content:center}
+.stage nav a::before {
+  content:"";
+  width:clamp(15px,1.36vw,23px);
+  aspect-ratio:1;
+  border:2px solid;
+  border-radius:50%;
+}
+.stage nav [aria-current]::before{background:currentColor}
+.stage nav a:hover::before{box-shadow:0 0 0 4px color-mix(in srgb,currentColor 20%,transparent)}
+.daylight section {
+  height:var(--page);
+  position:relative;
+  pointer-events:none;
+  padding:0 0 5svh 5%;
+  display:flex;
+  align-items:center;
+
+  scroll-margin-top:0;
+}
+.daylight section div{opacity:0}
+.daylight section .current-copy{
+  pointer-events:auto;
+  opacity:1;
+  transform:translateY(var(--offset,0));
+}
+@media(prefers-reduced-motion:no-preference){
+  .current-copy > *{animation:arrive .36s var(--ease-out)}
+}
+@keyframes arrive{from{opacity:.45;transform:translateY(6px)}}
+.daylight section p {
+  font:500 clamp(17px,1.8vw,30px)/1.3 ui-monospace,Menlo,monospace;
+  margin-bottom:clamp(16px,3.8svh,42px);
+}
+.daylight :is(h1,h2) {
+  font:400 min(5.55vw,11svh,6rem)/.97 'Libre Caslon Display',Georgia,serif;
+  letter-spacing:-.032em;
+  margin:0;
+}
+.daylight section a{gap:.35em;margin-top:clamp(18px,4svh,48px);font-size:clamp(18px,1.92vw,32px)}
+@media(prefers-reduced-motion:no-preference){
+  .stage,.stage::before,.daylight,.studio *{transition:color .45s,background-color .55s,fill .55s,stroke .55s,stop-color .55s,opacity .4s,transform .75s var(--ease-out)}
+  .daylight section a svg{transition:transform .25s}
+  .daylight section a:hover svg{transform:translate(3px,-3px)}
+  .daylight #morning a:hover svg{transform:translateY(3px)}
+}
+@media(max-aspect-ratio: 6/5){
+  .stage header{inset:2% 6% auto;gap:5vw}
+  .stage header a{font-size:clamp(15px,3.2vw,20px);gap:0}
+  .autograph{width:clamp(109px,31vw,178px)}
+  .stage::before{clip-path:polygon(0 24%,73% 0,100% 0,100% 18%,0 45%,0 100%,100% 100%,100% 50%,0 78%)}
+  .studio{height:min(52%,96vw);width:100%;bottom:0}
+  .stage nav{bottom:auto;top:calc(48% - 53px);right:auto;left:calc(6% - 15px)}
+  .stage nav a::before{width:14px}
+  .daylight section{padding:0 0 50svh 6%}
+  .daylight section p{margin-bottom:1.7svh;font-size:clamp(14px,3.5vw,20px)}
+  .daylight :is(h1,h2){font-size:min(13.1vw,8.2svh,5.8rem)}
+  .daylight section a{margin-top:1svh;font-size:clamp(17px,4vw,24px)}
+}
+@media(max-aspect-ratio:6/5) and (max-height:740px){
+  .daylight section{padding-bottom:53svh}
+  .daylight :is(h1,h2){font-size:min(12vw,7svh)}
+  .stage nav{top:calc(47svh - 47px)}
+  .stage nav a{min-width:44px}
+  .stage nav a::before{width:12px}
+  .daylight section a{font-size:16px;margin:0}
+}
+@media(max-aspect-ratio:6/5) and (max-width:365px){
+  .stage header{gap:12px}
+
+}
+@media(min-aspect-ratio:6/5) and (max-height:545px){
+  .stage header{top:1%}
+  .stage header{left:max(5%,env(safe-area-inset-left));right:max(5%,env(safe-area-inset-right))}
+  .stage nav{left:max(calc(5% - 12px),env(safe-area-inset-left))}
+  .daylight section{padding-left:max(5%,env(safe-area-inset-left))}
+  .daylight section{padding-bottom:0}
+  .stage nav{bottom:9%}
+  .daylight section p,.daylight section a{font-size:16px;margin:0}
+  .daylight section p{margin-bottom:10px}
+}
+@media(min-aspect-ratio:6/5) and (max-width:700px){
+  .studio{width:71%}
+  .stage nav{bottom:10%}
+  .stage nav a::before{width:13px}
+}
