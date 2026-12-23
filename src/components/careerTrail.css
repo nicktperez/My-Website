@@ -17,23 +17,35 @@
   position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
   width:var(--badge); color:var(--ink); transition:color .2s;
 }
-.stop:first-child > .trail .waypoint, .stop:has(.role[open]) .waypoint,
+.career-map > .stop:first-child > .trail .waypoint, .stop:has(.role[open]) .waypoint,
 .stop:has(summary:hover) .waypoint, .earlier summary:hover .waypoint { color:var(--rust) }
-.stop:first-child > .trail .waypoint circle:first-child { fill:var(--rust) }
-.stop:first-child > .trail .waypoint :is(path,circle+circle) { stroke:#fff2da }
+.career-map > .stop:first-child > .trail .waypoint circle:first-child { fill:var(--rust) }
+.career-map > .stop:first-child > .trail .waypoint :is(path,circle+circle) { stroke:var(--surface) }
 .role summary, .earlier article {
   display:grid; grid-template-columns:var(--dates) 1fr auto; align-items:start;
   padding-block:1.55em;
+}
+.role summary {
+  padding-inline:.55em; margin-inline:-.55em; border-radius:6px;
+  transition:background-color .2s;
+}
+.earlier summary {
+  display:flex; align-items:center; min-height:calc(2 * var(--center));
+  padding-right:.55em; border-radius:6px;
+  transition:background-color .2s;
+}
+@media (hover:hover) {
+  .role summary:hover, .earlier summary:hover { background:var(--tint) }
 }
 .stop .label { padding-right:1em; margin-top:.45em; letter-spacing:.055em; text-wrap:balance }
 .role summary svg { margin-top:.35em }
 .role[open] summary svg { transform:rotate(180deg) }
 .role ul { margin:0 1em 1.7em var(--dates) }
-.earlier summary { display:flex; align-items:center; min-height:calc(2 * var(--center)) }
 .earlier article ul { margin-top:.75em }
 @media (max-width:900px) {
   .career-map { --track:clamp(52px,10vw,84px); --badge:clamp(34px,6vw,42px); --center:2em }
   .role summary, .earlier article { grid-template-columns:1fr auto; padding-block:1.25em }
+  .role summary { padding-inline:.3em; margin-inline:-.3em }
   .stop .label { padding:0; margin:0 0 .65em }
   .role summary svg { grid-area:1 / 2; margin-top:0 }
   .stop .job { grid-column:span 2 }

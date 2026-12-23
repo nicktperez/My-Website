@@ -48,6 +48,14 @@ export const Copy = mark('copy', <path d="M5 16H2V2h12v3M7 7h11l4 4v11H7zM17 7v5
 export const Check = mark('check', <path d="M2 12l7 8L22 3 9 16z" fill="currentColor"/>)
 export const Menu = mark('menu', <path d="M2 5h20M2 12h15m4 0h1M2 19h20" strokeWidth="2.3"/>)
 export const Play = mark('play', <path d="M6 3l15 9-15 9zM9 9v6"/>)
+export const Lantern = mark('lantern', <>
+  <path d="M9 5h6M10 5V3.5a2 2 0 0 1 4 0V5M7 8h10l-1 11H8L7 8ZM6 19h12M8 8l1-3h6l1 3"/>
+  <path className="accent" d="M12 11c1.3 1.5 1.7 2.8 1.2 4a1.4 1.4 0 0 1-2.4 0c-.5-1.2-.1-2.5 1.2-4Z" fill="currentColor" stroke="none"/>
+</>)
+export const SunIcon = mark('sun', <>
+  <circle cx="12" cy="12" r="4.5"/>
+  <path className="accent" d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M18.7 5.3l-1.8 1.8M7.1 16.9l-1.8 1.8"/>
+</>)
 const cross = <path d="M11 2h2v9h9v2h-9v9h-2v-9H2v-2h9z" strokeWidth=".8" fill="currentColor"/>
 export const Plus = mark('plus', cross)
 export const X = mark('close', <g transform="rotate(45 12 12)">{cross}</g>)

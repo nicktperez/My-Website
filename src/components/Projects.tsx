@@ -46,31 +46,46 @@ function Preview({project, close}: {project: typeof projects[number], close: () 
 
 export default function Projects() {
   const [active, setActive] = useState<typeof projects[number]>()
+  const [showRealUi, setShowRealUi] = useState<Record<string, boolean>>({})
+  const toggleView = (title: string) => {
+    setShowRealUi(prev => ({ ...prev, [title]: !prev[title] }))
+  }
   return <section id="work" className="wrap ruled" aria-labelledby="work-heading">
     <div className="project-heading">
       <h2 id="work-heading">Selected projects</h2>
       <a className="line" href={portfolioData.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
     </div>
-    {projects.map((project,i) => <article className="project" key={project.title}>
-      <div>
-        <div className="patch-heading">
-          <ProjectPatch name={project.art} />
-          <div><p className="label">0{i+1}&emsp;/&emsp;{project.kind}</p>
-            <h3>{project.title}</h3></div>
+    {projects.map((project,i) => {
+      const isReal = !!showRealUi[project.title]
+      return <article className="project" key={project.title}>
+        <div>
+          <div className="patch-heading">
+            <ProjectPatch name={project.art} />
+            <div><p className="label">0{i+1}&emsp;/&emsp;{project.kind}</p>
+              <h3>{project.title}</h3></div>
+          </div>
+          <p>{project.intro}</p>
+          <p className="stack">{project.stack.slice(0,3).join(' · ')}</p>
+          <div className="actions">
+            <button className="line" onClick={() => setActive(project)} aria-haspopup="dialog">
+              {project.action} {project.art === 'orbit' ? <Play /> : <ArrowRight />}
+            </button>
+            <a className="source" aria-label={`${project.title} on GitHub`} href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+          </div>
         </div>
-        <p>{project.intro}</p>
-        <p className="stack">{project.stack.slice(0,3).join(' · ')}</p>
-        <div className="actions">
-          <button className="line" onClick={() => setActive(project)} aria-haspopup="dialog">
-            {project.action} {project.art === 'orbit' ? <Play /> : <ArrowRight />}
+        <div className="project-media">
+          <button className={`engraving${isReal ? ' showing-ui' : ''}`} aria-label={`Open ${project.title} preview`} aria-haspopup="dialog" onClick={() => setActive(project)}>
+            <img loading="lazy" src={isReal ? project.image : `/guide/${project.art}.webp`} alt={isReal ? project.imageAlt : ''} />
           </button>
-          <a className="source" aria-label={`${project.title} on GitHub`} href={project.github} target="_blank" rel="noreferrer">GitHub <ArrowUpRight /></a>
+          <div className="plate-bar">
+            <span className="plate-caption">Plate 0{i+1} · {isReal ? 'Live interface' : 'Field engraving'}</span>
+            <button type="button" className="plate-toggle" aria-pressed={isReal} onClick={() => toggleView(project.title)}>
+              {isReal ? 'Show engraving' : 'Inspect real UI'}
+            </button>
+          </div>
         </div>
-      </div>
-      <button className="engraving" aria-label={`Open ${project.title} preview`} aria-haspopup="dialog" onClick={() => setActive(project)}>
-        <img loading="lazy" src={`/guide/${project.art}.webp`} alt="" />
-      </button>
-    </article>)}
+      </article>
+    })}
     <details className="extras">
       <summary><span className="line">More experiments <Plus /></span></summary>
       {portfolioData.moreProjects.map(p => <a key={p.title} href={p.github} target="_blank" rel="noreferrer">

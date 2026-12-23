@@ -1,6 +1,6 @@
 import ValleyMotion from './ValleyMotion'
 import { useEffect, useRef, useState } from 'react'
-import { Trail, Dividers, Document, Envelope, Journal, Tools, Summit, ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Menu, Plus, X } from './FieldIcons'
+import { Trail, Dividers, Document, Envelope, Journal, Tools, Summit, ArrowDown, ArrowUp, ArrowUpRight, Check, ChevronDown, Copy, Lantern, Menu, Plus, SunIcon, X } from './FieldIcons'
 import { portfolioData } from '../data'
 import Signature from './Signature'
 import Projects from './Projects'
@@ -22,7 +22,7 @@ const summaries = [
   'I automated Mac provisioning and compliance checks with Bash and Jamf.',
   'I helped lead a countywide move to Microsoft 365.',
 ]
-function Header() {
+function Header({dusk, onToggleDusk}: {dusk: boolean, onToggleDusk: () => void}) {
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   return <header onKeyDown={event => {
@@ -35,28 +35,36 @@ function Header() {
   }}>
     <div className="wrap mast">
       <a href="#top" aria-label="Nick Perez, back to top" onClick={() => setOpen(false)}><Signature /></a>
-      <button ref={toggle} className="menu" aria-expanded={open} aria-controls="navigation"
-        aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
-        {open ? <X /> : <Menu />}
-      </button>
-      <nav id="navigation" aria-label="Portfolio" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
-        <a href="#experience"><Trail />Experience</a>
-        <a href="#story" className="mobile-link"><Journal />Field notes</a>
-        <a href="#capabilities" className="mobile-link"><Tools />Skills</a>
-        <a href="#work"><Dividers />Projects</a>
-        <a href={resumeUrl} target="_blank" rel="noreferrer"><Document />Résumé <ArrowUpRight /></a>
-        <a href="#contact"><Envelope />Contact</a>
-      </nav>
+      <div className="mast-controls">
+        <button type="button" className="theme-toggle" aria-pressed={dusk}
+          aria-label={dusk ? 'Switch to daylight mode' : 'Switch to dusk campfire mode'}
+          title={dusk ? 'Daylight mode' : 'Dusk campfire mode'}
+          onClick={onToggleDusk}>
+          {dusk ? <SunIcon /> : <Lantern />}
+        </button>
+        <button ref={toggle} className="menu" aria-expanded={open} aria-controls="navigation"
+          aria-label={open ? 'Close menu' : 'Open menu'} onClick={() => setOpen(!open)}>
+          {open ? <X /> : <Menu />}
+        </button>
+        <nav id="navigation" aria-label="Portfolio" className={open ? 'open' : ''} onClick={() => setOpen(false)}>
+          <a href="#experience"><Trail />Experience</a>
+          <a href="#story" className="mobile-link"><Journal />Field notes</a>
+          <a href="#capabilities" className="mobile-link"><Tools />Skills</a>
+          <a href="#work"><Dividers />Projects</a>
+          <a href={resumeUrl} target="_blank" rel="noreferrer"><Document />Résumé <ArrowUpRight /></a>
+          <a href="#contact"><Envelope />Contact</a>
+        </nav>
+      </div>
     </div>
   </header>
 }
 
-function Hero() {
+function Hero({dusk}: {dusk: boolean}) {
   return <section className="hero" aria-labelledby="intro">
     <div className="valley">
       <picture>
-        <source media="(max-width: 700px)" srcSet="/guide/mobile.webp" />
-        <img fetchPriority="high" src="/guide/hero.webp" alt="" />
+        <source media="(max-width: 700px)" srcSet={dusk ? '/guide/mobile-night.webp' : '/guide/mobile.webp'} />
+        <img fetchPriority="high" src={dusk ? '/guide/hero-night.webp' : '/guide/hero.webp'} alt="" />
       </picture>
       <ValleyMotion />
     </div>
@@ -67,7 +75,7 @@ function Hero() {
       <p className="lede">A decade of supporting people and building tools across Northern California.</p>
       <div className="actions">
         <a className="line" href="#experience">Experience <ArrowDown /></a>
-        <a className="line" href="#work">Selected projects <ArrowUpRight /></a>
+        <a className="line" href="#work">Selected projects <ArrowDown /></a>
       </div>
     </div>
     <svg className="compass" viewBox="0 0 100 100" aria-hidden="true">
@@ -120,7 +128,22 @@ const stops = ['summit','launch','radio','headset','star','wrench'] as const
 function Career() {
   return <section id="experience" className="wrap ruled" aria-labelledby="experience-heading">
     <div className="range">
-      <img src="/guide/range.webp" alt="" loading="lazy" width="658" height="274" />
+      <svg className="topo-contours" viewBox="0 0 720 220" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+        <g fill="none" stroke="currentColor" strokeWidth="1">
+          <path d="M90 220 C175 160, 260 190, 355 128 C445 70, 560 110, 720 28" opacity=".28"/>
+          <path d="M135 220 C215 168, 295 196, 385 138 C470 84, 578 122, 720 48" opacity=".36"/>
+          <path d="M180 220 C255 178, 330 202, 415 148 C495 98, 595 134, 720 68" opacity=".44"/>
+          <path d="M225 220 C295 186, 365 208, 445 158 C520 112, 615 146, 720 88" opacity=".52"/>
+          <path d="M275 220 C340 194, 405 212, 480 168 C550 128, 635 158, 720 110" opacity=".42"/>
+          <path d="M330 220 C390 200, 448 214, 518 178 C582 144, 656 170, 720 132" opacity=".34"/>
+          <path d="M390 220 C442 204, 495 216, 558 188 C614 162, 674 182, 720 156" opacity=".24"/>
+          <path d="M475 24 C535 12, 608 32, 680 12 C700 6, 712 4, 720 2" strokeDasharray="4 6" opacity=".45"/>
+        </g>
+        <g fill="currentColor" fontFamily="'Courier New', monospace" fontSize="11" letterSpacing="2" opacity=".55">
+          <text x="536" y="64">ELEV. 1,870 FT</text>
+          <text x="614" y="138">38°43′N</text>
+        </g>
+      </svg>
       <h2 id="experience-heading">Experience</h2>
       <a className="line" href={resumeUrl} target="_blank" rel="noreferrer">View résumé <ArrowUpRight /></a>
     </div>
@@ -136,7 +159,7 @@ function Career() {
           <details className="role">
             <summary>
               <span className="label">{job.period}</span>
-              <span className="job"><strong>{job.company.replace('County of El Dorado - ', 'El Dorado County · ')}</strong>
+              <span className="job"><strong>{job.company.replace('County of El Dorado - ', 'El Dorado County\u00A0· ')}</strong>
                 <span>{job.role}</span>{summaries[i]}</span>
               <ChevronDown />
             </summary>
@@ -181,10 +204,17 @@ function Skills() {
 
 function Contact() {
   const [copyStatus, setCopyStatus] = useState('');
+  const [lakeLoaded, setLakeLoaded] = useState(false);
+  const lakeRef = useRef<HTMLImageElement>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => () => {
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+  useEffect(() => {
+    if (lakeRef.current?.complete && lakeRef.current.naturalWidth > 0) {
+      setLakeLoaded(true);
+    }
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
   }, []);
 
   const handleCopyEmail = async () => {
@@ -197,17 +227,20 @@ function Contact() {
       setCopyStatus('Select the address to copy it');
     }
   };
-  return <section id="contact" aria-labelledby="contact-heading">
-    <img className="lake" loading="lazy" src="/guide/lake.webp" alt="" width="1774" height="887" />
+  return <section id="contact" className={lakeLoaded ? 'lake-ready' : undefined} aria-labelledby="contact-heading">
+    <img ref={lakeRef} className="lake" loading="lazy" src="/guide/lake.webp" alt="" width="1774" height="887"
+      onLoad={() => setLakeLoaded(true)} />
     <div className="wrap">
       <p className="label">Sacramento, CA</p>
       <h2 id="contact-heading">Get in touch.</h2>
       <p className="invitation">Have an IT role in mind, a project to share, or a question about my work?</p>
       <div className="email">
-        <a className="line" href={`mailto:${portfolioData.email}`}>{portfolioData.email} <ArrowUpRight /></a>
-        <button type="button" aria-label="Copy email address" title="Copy email address" onClick={handleCopyEmail}>
-          {copyStatus === 'Email copied' ? <Check /> : <Copy />}
-        </button>
+        <div className="email-row">
+          <a className="line" href={`mailto:${portfolioData.email}`}>{portfolioData.email} <ArrowUpRight /></a>
+          <button type="button" aria-label="Copy email address" title="Copy email address" onClick={handleCopyEmail}>
+            {copyStatus === 'Email copied' ? <Check /> : <Copy />}
+          </button>
+        </div>
         <span role="status">{copyStatus}</span>
       </div>
       {copyStatus && copyStatus !== 'Email copied' && <input aria-label={copyStatus} readOnly value={portfolioData.email} onFocus={event => event.target.select()} />}
@@ -221,12 +254,21 @@ function Contact() {
 }
 
 export default function Portfolio() {
+  const [dusk, setDusk] = useState(() => {
+    try { return localStorage.getItem('field-guide-theme') === 'dusk' } catch { return false }
+  })
   useLandscapeMotion()
+  useEffect(() => {
+    document.documentElement.dataset.theme = dusk ? 'dusk' : 'daylight'
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', dusk ? '#0d1c15' : '#fcedd6')
+    try { localStorage.setItem('field-guide-theme', dusk ? 'dusk' : 'daylight') } catch { /* ignore */ }
+  }, [dusk])
   return <div id="top">
     <a className="skip-link" href="#experience">Skip to experience</a>
-    <Header />
+    <Header dusk={dusk} onToggleDusk={() => setDusk(v => !v)} />
     <main>
-      <Hero />
+      <Hero dusk={dusk} />
       <Story />
       <Career />
       <Skills />

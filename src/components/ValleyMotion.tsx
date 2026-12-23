@@ -1,42 +1,82 @@
 import './valley.css'
 
-// Coordinates follow each illustration, including the slightly taller tablet crop.
+// Night-sky starfield & shooting star coordinates matched to hero-night.webp (1000×444.44) and mobile-night.webp (500×525.9).
 const scenes = [
   {
-    layout: 'wide', view: '0 0 1000 444.44',
-    clouds: ['translate(491 97)', 'translate(650 75) scale(.65)'],
-    windows: 'M877 195l25-4v11l-25 3zM907 191l22 3v10l-22-2z',
-    glints: [[465,297],[431,307],[385,315],[430,325],[462,337],[400,347],[327,358],[310,364],[341,373],[401,385],[461,398],[478,405],[442,420]],
+    layout: 'wide',
+    view: '0 0 1000 444.44',
+    dots: [
+      [445, 34, 1.1], [488, 22, 1.4], [528, 46, 1.0], [548, 18, 1.3],
+      [656, 26, 1.5], [696, 48, 1.1], [728, 20, 1.4], [764, 52, 1.2],
+      [808, 30, 1.5], [848, 44, 1.1], [892, 24, 1.3], [936, 38, 1.4],
+      [964, 18, 1.1], [472, 74, 1.0], [674, 72, 1.1], [830, 74, 1.2],
+    ],
+    sparkles: [
+      [510, 30, 1], [676, 36, 1.15], [786, 24, .95], [918, 52, 1.05],
+    ],
+    meteor: { x: 855, y: 18, angle: 152 },
   },
   {
-    layout: 'narrow', view: '0 0 500 525.9',
-    clouds: ['translate(22 47) scale(.76)', 'translate(204 34) scale(.55)'],
-    windows: 'M374 156l31-5v14l-31 4zM410 151l23 4v12l-23-3z',
-    glints: [[139,243],[108,254],[165,265],[224,276],[218,283],[175,294],[128,303],[131,309],[164,318],[194,326],[223,339],[204,350],[168,366]],
+    layout: 'narrow',
+    view: '0 0 500 525.9',
+    dots: [
+      [34, 26, 1.2], [68, 48, 1.0], [92, 18, 1.3], [246, 22, 1.4],
+      [284, 42, 1.1], [318, 18, 1.5], [358, 36, 1.2], [398, 20, 1.3],
+      [442, 34, 1.4], [474, 52, 1.1], [268, 72, 1.0], [428, 68, 1.1],
+    ],
+    sparkles: [
+      [52, 36, 1], [298, 28, 1.1], [418, 44, .95],
+    ],
+    meteor: { x: 448, y: 16, angle: 150 },
   },
 ]
 
+// Classic minimal hand-drawn V-wing bird with hinged left/right wing arms for a natural, gentle beat.
+function ClassicBird({ className }: { className: string }) {
+  return <svg className={`bird ${className}`} viewBox="-18 -14 36 24" aria-hidden="true">
+    <g className="bird-body" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+      <path className="wing wing-left" d="M0 0 Q-6 -7 -14 -3" />
+      <path className="wing wing-right" d="M0 0 Q6 -7 14 -3" />
+    </g>
+  </svg>
+}
+
 export default function ValleyMotion() {
   return <>
-    {scenes.map(scene => <svg key={scene.layout} className={`weather ${scene.layout}`}
-      viewBox={scene.view} preserveAspectRatio="none" aria-hidden="true">
-      {scene.clouds.map(position => <g key={position} transform={position}>
-        <g className="cirrus" strokeLinecap="round" fill="none">
-          <path stroke="#cf642d" d="M0 2h17m4 0h66m-73-2h31m4 0h20M30-2h26M38-4h9M32 4h45m4 0h25M48 6h14"/>
-          <path stroke="#fff8de" d="M25 1h38M42-1h10M56 3h34"/>
+    {scenes.map(scene => {
+      const meteorGradId = `meteor-grad-${scene.layout}`
+      return <svg key={scene.layout} className={`weather ${scene.layout}`}
+        viewBox={scene.view} preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={meteorGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#fff8df" stopOpacity="0" />
+            <stop offset="72%" stopColor="#fff3cb" stopOpacity=".65" />
+            <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
+          </linearGradient>
+        </defs>
+        <g className="night-sky">
+          {scene.dots.map(([dx, dy, r], i) => (
+            <circle key={`d-${i}`} className="twinkle" cx={dx} cy={dy} r={r}
+              style={{ animationDelay: `-${(i * 1.13) % 4.6}s`, animationDuration: `${3.1 + (i % 4) * .65}s` }} />
+          ))}
+          {scene.sparkles.map(([sx, sy, sc], i) => (
+            <g key={`s-${i}`} transform={`translate(${sx} ${sy}) scale(${sc})`}>
+              <path className="sparkle" d="M0 -4.8 L1 -1 L4.8 0 L1 1 L0 4.8 L-1 1 L-4.8 0 L-1 -1 Z"
+                style={{ animationDelay: `-${(i * 1.7) % 4.5}s`, animationDuration: `${3.8 + i * .55}s` }} />
+            </g>
+          ))}
+          <g transform={`translate(${scene.meteor.x} ${scene.meteor.y}) rotate(${scene.meteor.angle})`}>
+            <g className="shooting-star">
+              <line x1="-68" y1="0" x2="0" y2="0" stroke={`url(#${meteorGradId})`} strokeWidth="1.6" strokeLinecap="round" />
+              <circle cx="0" cy="0" r="1.4" fill="#fffdf2" />
+            </g>
+          </g>
         </g>
-      </g>)}
-      <g className="current" stroke="#fffbe7" strokeLinecap="round">
-        {scene.glints.map(([x,y],i) => <g key={y} transform={`translate(${x} ${y})`}>
-          <path className="glint" style={{animationDelay: `-${(i * 1.73) % 5}s`}}
-            d="M-6 0h9m2 0h2m-6 2h4" />
-        </g>)}
-      </g>
-      <path className="lantern" d={scene.windows} fill="#ffdc7c"/>
-    </svg>)}
-    <svg className="flock" viewBox="0 0 90 32" aria-hidden="true" fill="currentColor">
-      <path d="M0 16q9 -1 16 6q7 -5 16 -3q-11 0 -16 7q-6 -7 -16 -10"/>
-      <path d="M52 7Q62 3 66 8Q74 0 84 1Q72 4 67 12Q62 7 52 7"/>
-    </svg>
+      </svg>
+    })}
+    <div className="flock" aria-hidden="true">
+      <ClassicBird className="bird-lead" />
+      <ClassicBird className="bird-trail" />
+    </div>
   </>
 }

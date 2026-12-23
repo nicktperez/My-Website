@@ -19,7 +19,7 @@ export function Waypoint({symbol}: {symbol: keyof typeof symbols}) {
         strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
     <svg className="waypoint" viewBox="0 0 40 40" stroke="currentColor" fill="none">
-      <circle cx="20" cy="20" r="19" fill="#fcedd6" strokeWidth="1.6"/>
+      <circle cx="20" cy="20" r="19" fill="var(--surface)" strokeWidth="1.6"/>
       <circle cx="20" cy="20" r="16.5" strokeWidth=".65"/>
       <path d={symbols[symbol]} strokeLinejoin="round" strokeLinecap="round" strokeWidth="1.8"/>
     </svg>
