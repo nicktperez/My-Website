@@ -1,0 +1,6 @@
+export default function Signature() {
+  return <svg className="autograph" viewBox="0 0 156 49" fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8 14Q28 2 24 9L3 40Q-1 46 8 34C21 18 40 2 39 6Q22 34 26 30L36 23M38 21Q28 34 37 29L44 24M42 16l1 -1M49 23C51 18 39 24 41 29Q43 32 55 22C77 1 66 1 60 11L48 31Q55 22 61 22L54 26Q55 33 68 27"/>
+    <path d="M70 37L90 10M75 16C77 7 110 0 101 12Q96 21 76 24C72 25 77 21 86 21M89 28Q104 19 96 22C84 27 89 36 104 23Q101 23 101 21Q101 19 104 22L110 21Q99 34 113 27Q125 19 117 22C106 28 112 35 126 23L134 22L123 30Q140 21 129 34C113 52 106 48 125 36L150 25"/>
+  </svg>
+}

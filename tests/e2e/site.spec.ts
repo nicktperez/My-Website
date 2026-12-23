@@ -63,99 +63,86 @@ for (const route of routes) {
   });
 }
 
-test('four time links navigate the studio and lead to accessible project content', async ({ page }) => {
+test('project shortcuts reach working previews, and Escape returns focus', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  for (const time of ['morning', 'daytime', 'sunset', 'night']) {
-    const link = page.locator('.stage nav a[href="#' + time + '"]');
-    await link.click();
-    await expect(link).toHaveAttribute('aria-current', 'step');
-    await expect(page.locator('#' + time + ' a')).toBeInViewport();
-  }
-  await page.getByRole('link', { name: 'Explore projects', exact: true }).click();
+  await page.getByRole('link', {name:'Selected projects'}).click();
   await expect(page.locator('#work-heading')).toBeInViewport();
-  await expect(page.locator('.studio')).not.toBeInViewport();
-
-  const experienceTop = await page.locator('#experience').evaluate((el) => el.getBoundingClientRect().top);
-  const workTop = await page.locator('#work').evaluate((el) => el.getBoundingClientRect().top);
-  expect(experienceTop).toBeLessThan(workTop);
+  const trigger = page.getByRole('button', {name:'View case study'});
+  await trigger.click();
+  const modal = page.getByRole('dialog', {name:'MacTrace'});
+  await expect(modal).toBeVisible();
+  await expect.poll(() => modal.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await expect(modal).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.getByRole('button', {name:'Watch demo'}).click();
+  await expect(page.locator('dialog video')).toHaveAttribute('src','/media/orbitlab-demo.mp4');
+  await page.getByRole('button', {name:'Close preview'}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('Caldor Fire story and earlier experience disclosures open and close with keyboard', async ({ page }) => {
+test('Caldor Fire and earlier experience open and close with keyboard', async ({ page }) => {
   await page.goto('/');
-
-  const storySummary = page.locator('#story summary');
-  await storySummary.focus();
+  const story = page.locator('#story summary');
+  await story.focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('The servers and files there became unreachable.', { exact: false })).toBeVisible();
+  await expect(page.getByText('The servers and files there became unreachable.', {exact:false})).toBeVisible();
   await page.keyboard.press('Enter');
-  await expect(page.getByText('The servers and files there became unreachable.', { exact: false })).toBeHidden();
-
-  const earlierSummary = page.locator('.pf-earlier-roles summary');
-  await earlierSummary.click();
-  await expect(page.getByRole('heading', { name: 'SBM Management Services' })).toBeVisible();
+  await expect(page.locator('.story-body')).toBeHidden();
+  await page.locator('.earlier summary').click();
+  await expect(page.getByRole('heading', {name:'SBM Management Services'})).toBeVisible();
 });
 
-test('old /work route redirects cleanly to homepage projects', async ({ page }) => {
+test('old /work route redirects to the project index', async ({ page }) => {
   await page.goto('/work');
   await expect(page).toHaveURL(/\/#work$/);
-  await expect(page.getByRole('heading', { name: 'Projects & experiments' })).toBeVisible();
-});
-
-test('career dates are immediately visible and compact project rows link to GitHub', async ({ page }) => {
-  await page.goto('/');
+  await expect(page.getByRole('heading', {name:'Selected projects'})).toBeInViewport();
   await expect(page.getByText('Sept 2022 – Present')).toBeVisible();
   await expect(page.getByRole('link', { name: /MacTrace/i })).toHaveAttribute('href', /github\.com/);
 });
 
 test.describe('touch navigation', () => {
-  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  test.use({hasTouch:true, isMobile:true, viewport:{width:390,height:844}, reducedMotion:'reduce'});
 
-  test('keeps the active scene through rotation and opens the story by touch', async ({ page }) => {
+  test('uses responsive art and retains accessible controls after rotation', async ({page}) => {
     await page.goto('/');
-    const studio = page.locator('.daylight');
-    await page.locator('.stage a[href="#sunset"]').tap();
-    await expect(studio).toHaveAttribute('data-scene', 'sunset');
-    for (const viewport of [{ width: 844, height: 390 }, { width: 390, height: 844 }]) {
-      await page.setViewportSize(viewport);
-      await expect.poll(() => page.evaluate(() =>
-        Math.abs(document.getElementById('sunset')!.getBoundingClientRect().top)
-      )).toBeLessThanOrEqual(1);
-      await expect(page.locator('#sunset a')).toBeInViewport();
-      await expect(studio).toHaveAttribute('data-scene', 'sunset');
+    for (const width of [390,844,700,701,320]) {
+      await page.setViewportSize({width, height:width > 700 ? 390 : 844});
+      await expect.poll(() => page.locator('.valley img').evaluate(img => (img as HTMLImageElement).currentSrc))
+        .toContain(width > 700 ? 'hero.webp' : 'mobile.webp');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
     }
-    await page.locator('#sunset a').tap();
+    await page.getByRole('button', {name:'Open menu'}).tap();
+    await page.getByRole('link', {name:'Field notes'}).tap();
     await page.locator('#story summary').tap();
-    await expect(page.locator('#story .pf-story-body')).toBeVisible();
+    await expect(page.locator('.story-body')).toBeVisible();
     await page.locator('#story summary').tap();
-    await expect(page.locator('#story .pf-story-body')).toBeHidden();
+    await expect(page.locator('.story-body')).toBeHidden();
   });
 
-  test('can reach work history, projects, résumé and contact on a small phone', async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, 'clipboard', { value: undefined });
-    });
-    await page.setViewportSize({ width: 320, height: 568 });
+  test('can reach work, résumé and contact on a small phone', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(navigator,'clipboard',{value:undefined}));
+    await page.setViewportSize({width:320,height:568});
     await page.goto('/');
-    const resume = await page.locator('.stage a[target="_blank"]').getAttribute('href');
+    const resume = await page.locator('nav a[target="_blank"]').getAttribute('href');
     const pdf = await page.request.get(resume!);
     expect(pdf.ok()).toBe(true);
     expect(pdf.headers()['content-type']).toContain('application/pdf');
-    await page.locator('#morning a').tap();
+    await page.locator('.hero a[href="#experience"]').tap();
     await expect(page.locator('#experience-heading')).toBeInViewport();
-    const role = page.locator('.pf-role-more').first();
+    const role = page.locator('.role').first();
     await role.locator('summary').tap();
     await expect(role.locator('ul')).toBeVisible();
-    for (const section of ['capabilities', 'work', 'contact']) {
-      await page.locator('.portfolio-index a[href="#' + section + '"]').tap();
-      await expect(page.locator('#' + section + '-heading')).toBeInViewport();
+    for (const section of ['capabilities','work','contact']) {
+      await page.getByRole('button',{name:'Open menu'}).tap();
+      await page.locator('nav a[href="#'+section+'"]').tap();
+      await expect(page.locator('#'+section+'-heading')).toBeInViewport();
     }
-    await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href', 'mailto:nicktperez@gmail.com');
-    await page.getByRole('button', {name: 'Copy email address'}).tap();
-    const fallback = page.getByLabel('Select the address to copy it');
-    await expect(fallback).toBeVisible();
-    await expect(fallback).toHaveValue('nicktperez@gmail.com');
-    await page.locator('.pf-footer-top').tap();
-    await expect(page.locator('#morning-heading')).toBeInViewport();
+    await expect(page.locator('a[href^="mailto:"]')).toHaveAttribute('href','mailto:nicktperez@gmail.com');
+    await page.getByRole('button',{name:'Copy email address'}).tap();
+    await expect(page.getByLabel('Select the address to copy it')).toHaveValue('nicktperez@gmail.com');
+    await page.getByRole('link',{name:'Back to top',exact:true}).tap();
+    await expect(page.locator('#intro')).toBeInViewport();
   });
 });

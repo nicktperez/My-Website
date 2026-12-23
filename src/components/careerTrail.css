@@ -1,0 +1,42 @@
+.career-map {
+  --track: clamp(84px, 11vw, 200px);
+  --dates: 24%;
+  --center: 2.55em;
+  --badge: clamp(42px, 4.25vw, 76px);
+}
+.stop { position:relative; padding-left:var(--track); display:flow-root }
+.stop + .stop::before, .earlier summary::before {
+  content:""; position:absolute; inset:0 0 auto var(--track); border-top:1px solid #233d3077;
+}
+/* Each curve spans exactly one row, even when its details expand. */
+.trail { position:absolute; top:var(--center); left:0; width:var(--track); height:100%; pointer-events:none; color:var(--rust) }
+.trail-line { width:100%; height:100%; display:block }
+.stop:nth-child(even) > .trail .trail-line { transform:scaleX(-1) }
+.earlier:not([open]) summary .trail-line, .earlier article:last-child .trail-line { display:none }
+.waypoint {
+  position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
+  width:var(--badge); color:var(--ink); transition:color .2s;
+}
+.stop:first-child > .trail .waypoint, .stop:has(.role[open]) .waypoint,
+.stop:has(summary:hover) .waypoint, .earlier summary:hover .waypoint { color:var(--rust) }
+.stop:first-child > .trail .waypoint circle:first-child { fill:var(--rust) }
+.stop:first-child > .trail .waypoint :is(path,circle+circle) { stroke:#fff2da }
+.role summary, .earlier article {
+  display:grid; grid-template-columns:var(--dates) 1fr auto; align-items:start;
+  padding-block:1.55em;
+}
+.stop .label { padding-right:1em; margin-top:.45em; letter-spacing:.055em; text-wrap:balance }
+.role summary svg { margin-top:.35em }
+.role[open] summary svg { transform:rotate(180deg) }
+.role ul { margin:0 1em 1.7em var(--dates) }
+.earlier summary { display:flex; align-items:center; min-height:calc(2 * var(--center)) }
+.earlier article ul { margin-top:.75em }
+@media (max-width:900px) {
+  .career-map { --track:clamp(52px,10vw,84px); --badge:clamp(34px,6vw,42px); --center:2em }
+  .role summary, .earlier article { grid-template-columns:1fr auto; padding-block:1.25em }
+  .stop .label { padding:0; margin:0 0 .65em }
+  .role summary svg { grid-area:1 / 2; margin-top:0 }
+  .stop .job { grid-column:span 2 }
+  .role ul { margin:0 0 1.4em }
+  .trail { left:-.35em; width:calc(var(--track) - .25em) }
+}

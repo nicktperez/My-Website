@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowDown, ArrowUpRight } from 'lucide-react'
+import { ArrowDown, ArrowUpRight } from './FieldIcons'
 import '@fontsource/libre-caslon-display/latin-400.css'
 import './daylight.css'
 
